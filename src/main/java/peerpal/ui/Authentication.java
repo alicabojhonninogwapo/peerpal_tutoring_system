@@ -151,7 +151,7 @@ public class Authentication {
             return;
         }
         switch (role.get()) {
-            case TEACHER -> new TeacherMenu(user, scanner, userDao).show();
+            case TEACHER -> new TeacherMenu(user, scanner, userDao, sessionDao).show();
             case STUDENT -> new StudentMenu(user, scanner, userDao, sessionDao).show();
             case TUTOR -> new TutorMenu(user, scanner, userDao, sessionDao).show();
             case ADMIN -> new AdminMenu(user, scanner, userDao, activityLogDao).show();

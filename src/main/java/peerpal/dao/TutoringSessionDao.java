@@ -100,6 +100,41 @@ public class TutoringSessionDao {
         return updated;
     }
 
+    /** Returns every tutoring session in the system, newest first. */
+    public List<TutoringSession> getAllSessions() {
+        return queryAllSessions(SELECT_SESSIONS + "ORDER BY s.id DESC");
+    }
+
+    /** Returns sessions with the selected status, newest first. */
+    public List<TutoringSession> getSessionsByStatus(String status) {
+        String normalized = status == null ? "" : status.trim().toUpperCase();
+        if (!normalized.matches("PENDING|CONFIRMED|COMPLETED|CANCELLED")) {
+            throw new IllegalArgumentException("Invalid session status: " + status);
+        }
+        return queryAllSessions(SELECT_SESSIONS + "WHERE s.status = ? ORDER BY s.id DESC", normalized);
+    }
+
+    private List<TutoringSession> queryAllSessions(String sql, String... parameters) {
+        List<TutoringSession> sessions = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (int i = 0; i < parameters.length; i++) {
+                ps.setString(i + 1, parameters[i]);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    sessions.add(new TutoringSession(
+                            rs.getInt("id"), rs.getInt("student_id"), rs.getString("student_name"),
+                            rs.getInt("tutor_id"), rs.getString("tutor_name"),
+                            rs.getString("subject"), rs.getString("status")));
+                }
+            }
+            return sessions;
+        } catch (SQLException e) {
+            throw new RuntimeException("Query failed: " + e.getMessage(), e);
+        }
+    }
+
     /** Sessions booked by one student, newest first. */
     public List<TutoringSession> getSessionsByStudent(int studentId) {
         return querySessions(SELECT_SESSIONS + "WHERE s.student_id = ? ORDER BY s.id DESC", studentId);
