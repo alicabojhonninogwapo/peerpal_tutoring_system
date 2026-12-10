@@ -124,7 +124,6 @@ public class Authentication {
 
         if (result.isPresent()) {
             User user = result.get();
-<<<<<<< HEAD
 
             // Only APPROVED accounts may log in; PENDING accounts must wait for an admin
             if (!"APPROVED".equalsIgnoreCase(user.status())) {
@@ -136,8 +135,6 @@ public class Authentication {
                 return;
             }
 
-=======
->>>>>>> 8888034ad9251955c3813a6471e7248836d4d388
             activityLogDao.logAction(user.id(), "USER_LOGIN",
                     "User " + user.username() + " (ID: " + user.id() + ") logged in.");
             // Route to the correct role-based menu; it returns when the user logs out
